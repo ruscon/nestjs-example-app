@@ -1,15 +1,19 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-
-import { Author, Book, BookTag, Publisher } from '../../entities';
+import config from '../../mikro-orm.config';
+import { Author, Book } from '../../entities';
 
 @Module({
   imports: [
-    MikroOrmModule.forRoot(),
-    MikroOrmModule.forFeature({
-      entities: [Author, Book, BookTag, Publisher],
+    MikroOrmModule.forRootAsync({
+      contextName: 'default',
+      useFactory: () => ({
+        ...config,
+      }),
     }),
+    MikroOrmModule.forMiddleware(),
+    MikroOrmModule.forFeature([Author, Book], 'default'),
   ],
   exports: [MikroOrmModule],
 })
-export class OrmModule { }
+export class OrmModule {}
